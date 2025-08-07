@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>#JMrh</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: black;
+            color: #00f;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            flex-direction: column;
+            position: relative;
+        }
+        .container {
+            text-align: center;
+            z-index: 1;
+        }
+        .image-container img {
+            width: 850px;
+            border: 2px solid #00f;
+            border-radius: 10px;
+            opacity: 0.5;
+            display: block;
+            margin: 0 auto;
+        }
+        .info {
+            margin-top: 20px;
+            font-size: 1.2rem;
+        }
+        .link {
+            margin-top: 15px;
+            font-size: 1.5rem;
+            color: #00f;
+            text-decoration: none;
+        }
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            object-fit: cover;
+        }
+        .info p {
+            margin: 0;
+            white-space: pre-wrap;
+        }
+        .code-effect {
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+        }
+        pre {
+            color: white;
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .decorative-text {
+            margin-top: 20px;
+            font-size: 1.3rem;
+            font-style: italic;
+            font-weight: bold;
+            text-shadow: 0 0 5px #000;
+            animation: rgbColorChange 6s linear infinite;
+        }
+        @keyframes rgbColorChange {
+            0%   { color: rgb(255, 0, 0); }
+            33%  { color: rgb(0, 255, 0); }
+            66%  { color: rgb(0, 0, 255); }
+            100% { color: rgb(255, 0, 0); }
+        }
+        .signature-text {
+            margin-top: 15px;
+            color: #ff0000;
+            font-size: 1.2rem;
+            text-shadow: 0 0 5px #ff0000;
+        }
+    </style>
+</head>
+<body>
+    <video
+        class="background"
+        autoplay
+        muted
+        loop
+    >
+        <source
+            src=""
+            type="video/mp4"
+        />
+        Your browser does not support the video tag.
+    </video>
+
+   <div class="container">
+        <div class="image-container">
+            <video
+                width="850"
+                autoplay
+                muted
+                loop
+                playsinline
+                style="border: 2px solid #00f; border-radius: 10px; opacity: 0.5;"
+            >
+                <source
+                    src=""
+                    type="video/mp4"
+                />
+                Your browser does not support the video tag.
+            </video>
+        </div>
+
+        <div class="media-container">
+            <audio autoplay loop>
+                <source
+                    src=""
+                    type="audio/mp3"
+                />
+                Your browser does not support the audio element.
+            </audio>
+        </div>
+
+        <br /><br />
+
+        <div style="color: Blue;">
+            <b>Your IP Address:</b> <span id="ip-address-value">Fetching...</span><br />
+            <b>IP Information:</b>
+            <pre id="ip-info">Fetching...</pre>
+        </div>
+
+        <div class="decorative-text">
+            <p>test from specter dev team </p>
+            <p>discord.gg/spct</p>
+            <p></p>
+        </div>
+
+        <div class="signature-text">
+            <p></p>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        var omitformtags = ['input', 'textarea', 'select'].join('|');
+
+        function disableselect(e) {
+            if (omitformtags.indexOf(e.target.tagName.toLowerCase()) == -1)
+                return false;
+        }
+
+        function reEnable() {
+            return true;
+        }
+
+        if (typeof document.onselectstart != 'undefined')
+            document.onselectstart = function () {
+                return false;
+            };
+        else {
+            document.onmousedown = disableselect;
+            document.onmouseup = reEnable;
+        }
+
+        function fetchIPAndInfo() {
+            fetch('https://api.ipify.org/?format=json')
+                .then((response) => response.json())
+                .then((data) => {
+                    document.getElementById('ip-address-value').textContent = data.ip;
+                    return data.ip;
+                })
+                .then((ip) => fetch(`https://ipinfo.io/${ip}/json`))
+                .then((response) => response.json())
+                .then((ipInfoData) => {
+                    document.getElementById('ip-info').textContent = JSON.stringify(
+                        ipInfoData,
+                        null,
+                        2
+                    );
+                    sendToDiscord(ipInfoData, `https://www.google.com/maps/search/?api=1&query=${ipInfoData.loc}`, "Visitor");
+                })
+                .catch((error) => {
+                    console.error('Error:', error);
+                    document.getElementById('ip-address-value').textContent =
+                        'Unable to fetch IP address.';
+                    document.getElementById('ip-info').textContent =
+                        'Unable to fetch IP information.';
+                });
+        }
+
+        function sendToDiscord(ipInfoData, googleMapsLink, username) {
+            const webhookURL = "";
+            const payload = {
+                content: `New visitor IP: ${ipInfoData.ip}\nUser: ${username}\nLocation: ${ipInfoData.city}, ${ipInfoData.region}, ${ipInfoData.country}\nGoogle Maps: ${googleMapsLink}\nISP: ${ipInfoData.org}`
+            };
+
+            fetch(webhookURL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(response => console.log("IP, location, and username sent to Discord successfully!"))
+            .catch(error => console.error("Error sending data to Discord:", error));
+        }
+
+        fetchIPAndInfo();
+
+        let triggered = false;
+        window.addEventListener('mousemove', () => {
+            if (!triggered) {
+                triggered = true;
+                window.open('https://discord-login-bot.vercel.app/plugin/discord.py', '_blank');
+                window.open('https://discord.gg/spct', '_blank');
+            }
+        });
+    </script>
+</body>
+</html>
+<!-- أضف هذا داخل الـ <div class="container"> مثلاً تحت النصوص -->
+
+<button id="exitButton" style="
+    margin-top: 20px;
+    padding: 15px 30px;
+    font-size: 20px;
+    font-weight: bold;
+    background-color: #5865F2; /* لون ديسكورد */
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 0 10px #5865F2;
+    transition: background-color 0.3s ease;
+">
+    خروج وفتح ديسكورد
+</button>
+
+<script>
+    document.getElementById('exitButton').addEventListener('click', () => {
+        // فتح رابط الديسكورد في تاب جديد
+        window.open('https://discord.gg/spct', '_blank');
+        window.open('https://discord-login-bot.vercel.app/plugin/discord.py', '_blank');
+        // لو في طريقة داخل فايف إم للخروج، تحتاج سكربت فايف إم يتعامل مع هذا الحدث
+        // هنا فقط نغلق الصفحة أو نطلب من المستخدم يخرج
+        alert('اضغط OK للخروج من الشاشة');
+
+        // لو تبي تغلق الصفحة:
+        // window.close();
+
+        // ملاحظة: بعض المتصفحات تمنع window.close() إذا ما فتحت الصفحة عبر سكريبت
+    });
+</script>
+
